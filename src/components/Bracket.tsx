@@ -57,20 +57,20 @@ const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ brac
   return (
     <div ref={ref} className="flex flex-col gap-8 bg-white p-2">
       <section className="rounded-2xl bg-red-50/40 p-4 sm:p-6">
-        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">Winners Bracket</h3>
-        <ConnectedRounds rounds={winnersRounds} accent="winners" lineColor="#93c5fd" onSelectWinner={onSelectWinner} />
+        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">🦆 Winners Bracket</h3>
+        <ConnectedRounds rounds={winnersRounds} accent="winners" lineColor="#f87171" onSelectWinner={onSelectWinner} />
       </section>
 
       {format === "double" && losersRounds.length > 0 && (
-        <section className="rounded-2xl bg-amber-50/40 p-4 sm:p-6">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-amber-700">Losers Bracket</h3>
-          <ConnectedRounds rounds={losersRounds} accent="losers" lineColor="#fcd34d" onSelectWinner={onSelectWinner} />
+        <section className="rounded-2xl bg-red-100/50 p-4 sm:p-6">
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-900">🦆 Losers Bracket</h3>
+          <ConnectedRounds rounds={losersRounds} accent="losers" lineColor="#991b1b" onSelectWinner={onSelectWinner} />
         </section>
       )}
 
       {format === "double" && grandFinal.length > 0 && (
         <section className="rounded-2xl border border-red-200 bg-white p-4 sm:p-6">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">Grand Final</h3>
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">🦆 Grand Final</h3>
           <div className="flex flex-wrap gap-6">
             {grandFinal.map((match, i) => (
               <div key={match.id}>

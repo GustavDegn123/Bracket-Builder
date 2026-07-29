@@ -131,7 +131,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-slate-700">
-            Holdnavne ({filledCount}/{size})
+            🦆 Holdnavne ({filledCount}/{size})
           </span>
           <button
             type="button"

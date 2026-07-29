@@ -13,7 +13,7 @@ interface BracketMatchProps {
 
 const accentRing: Record<BracketAccent, string> = {
   winners: "border-slate-200 hover:border-red-300",
-  losers: "border-slate-200 hover:border-amber-300",
+  losers: "border-slate-200 hover:border-red-500",
   grandfinal: "border-red-200 hover:border-red-400",
 };
 

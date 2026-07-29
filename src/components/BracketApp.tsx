@@ -82,7 +82,7 @@ export default function BracketApp() {
           />
         </div>
         <header className="border-b border-slate-100 px-6 py-4 sm:px-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-red-700">Bracket Builder</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-red-700">🦆 Bracket Builder</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Opret din turnering</h1>
         </header>
         <main className="flex-1 px-6 py-6 sm:px-10">
@@ -106,7 +106,7 @@ export default function BracketApp() {
     <div className="flex flex-1 flex-col bg-white">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-6 py-6 sm:px-10 print:hidden">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-red-700">Bracket Builder</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-red-700">🦆 Bracket Builder</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
             {state.tournamentName || "Turnering"}
           </h1>
