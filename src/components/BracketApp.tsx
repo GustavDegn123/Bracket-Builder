@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createTeams, generateBracket } from "@/lib/bracket";
 import { exportNodeAsPng, printPage } from "@/lib/export";
@@ -70,6 +71,15 @@ export default function BracketApp() {
   if (!state.isGenerated) {
     return (
       <div className="flex flex-1 flex-col bg-white">
+        <div className="relative h-40 w-full overflow-hidden sm:h-56">
+          <Image
+            src="/doek-intro.png"
+            alt="DØK Intro"
+            fill
+            priority
+            className="object-cover"
+          />
+        </div>
         <header className="border-b border-slate-100 px-6 py-8 sm:px-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Bracket Builder</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Opret din turnering</h1>
