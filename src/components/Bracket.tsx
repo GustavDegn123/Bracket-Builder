@@ -56,8 +56,8 @@ const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ brac
 
   return (
     <div ref={ref} className="flex flex-col gap-8 bg-white p-2">
-      <section className="rounded-2xl bg-blue-50/40 p-4 sm:p-6">
-        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-blue-700">Winners Bracket</h3>
+      <section className="rounded-2xl bg-red-50/40 p-4 sm:p-6">
+        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">Winners Bracket</h3>
         <ConnectedRounds rounds={winnersRounds} accent="winners" lineColor="#93c5fd" onSelectWinner={onSelectWinner} />
       </section>
 
@@ -69,8 +69,8 @@ const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ brac
       )}
 
       {format === "double" && grandFinal.length > 0 && (
-        <section className="rounded-2xl border border-blue-200 bg-white p-4 sm:p-6">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-blue-700">Grand Final</h3>
+        <section className="rounded-2xl border border-red-200 bg-white p-4 sm:p-6">
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">Grand Final</h3>
           <div className="flex flex-wrap gap-6">
             {grandFinal.map((match, i) => (
               <div key={match.id}>
@@ -85,7 +85,7 @@ const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ brac
       )}
 
       {isComplete && champion && (
-        <div className="flex items-center justify-center rounded-2xl border border-blue-200 bg-blue-700 px-6 py-5 text-center shadow-sm">
+        <div className="flex items-center justify-center rounded-2xl border border-red-200 bg-red-700 px-6 py-5 text-center shadow-sm">
           <p className="text-lg font-semibold text-white">
             <span className="mr-2">🏆</span>
             {champion.name} vinder turneringen

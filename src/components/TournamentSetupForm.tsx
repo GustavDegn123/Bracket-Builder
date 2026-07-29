@@ -84,7 +84,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
           value={tournamentName}
           onChange={(e) => setTournamentName(e.target.value)}
           placeholder="F.eks. Sommerturneringen 2026"
-          className="rounded-xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+          className="rounded-xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
         />
       </div>
 
@@ -99,7 +99,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
                 onClick={() => handleSizeChange(s)}
                 className={[
                   "rounded-xl border px-4 py-2 text-sm font-medium transition-colors",
-                  size === s ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 text-slate-700 hover:border-blue-300",
+                  size === s ? "border-red-700 bg-red-700 text-white" : "border-slate-200 text-slate-700 hover:border-red-300",
                 ].join(" ")}
               >
                 {s}
@@ -118,7 +118,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
                 onClick={() => setFormat(f)}
                 className={[
                   "flex-1 rounded-xl border px-4 py-2 text-sm font-medium transition-colors",
-                  format === f ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 text-slate-700 hover:border-blue-300",
+                  format === f ? "border-red-700 bg-red-700 text-white" : "border-slate-200 text-slate-700 hover:border-red-300",
                 ].join(" ")}
               >
                 {f === "single" ? "Single elimination" : "Double elimination"}
@@ -136,7 +136,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
           <button
             type="button"
             onClick={handleRandomize}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700"
+            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
           >
             Randomize seeding
           </button>
@@ -150,7 +150,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
                 value={name}
                 onChange={(e) => updateName(i, e.target.value)}
                 placeholder={`Hold ${i + 1}`}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
               />
             </div>
           ))}
@@ -161,7 +161,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
 
       <button
         type="submit"
-        className="w-full rounded-xl bg-blue-700 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
+        className="w-full rounded-xl bg-red-700 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-red-800"
       >
         Generér bracket
       </button>
