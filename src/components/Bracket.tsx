@@ -10,6 +10,9 @@ import BracketMatch from "./BracketMatch";
 interface BracketProps {
   bracket: BracketData;
   onSelectWinner?: (matchId: string, teamId: string | null) => void;
+  swapMode?: boolean;
+  swapSelectedId?: string | null;
+  onSwapSelect?: (teamId: string) => void;
 }
 
 function ConnectedRounds({
@@ -17,11 +20,17 @@ function ConnectedRounds({
   accent,
   lineColor,
   onSelectWinner,
+  swapMode,
+  swapSelectedId,
+  onSwapSelect,
 }: {
   rounds: BracketData["winnersRounds"];
   accent: "winners" | "losers";
   lineColor: string;
   onSelectWinner?: (matchId: string, teamId: string | null) => void;
+  swapMode?: boolean;
+  swapSelectedId?: string | null;
+  onSwapSelect?: (teamId: string) => void;
 }) {
   const layout = computeSectionLayout(rounds);
   return (
@@ -44,6 +53,9 @@ function ConnectedRounds({
               sectionHeight={layout.height}
               accent={accent}
               onSelectWinner={onSelectWinner}
+              swapMode={swapMode}
+              swapSelectedId={swapSelectedId}
+              onSwapSelect={onSwapSelect}
             />
           ))}
         </div>
@@ -52,20 +64,39 @@ function ConnectedRounds({
   );
 }
 
-const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ bracket, onSelectWinner }, ref) {
+const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket(
+  { bracket, onSelectWinner, swapMode, swapSelectedId, onSwapSelect },
+  ref
+) {
   const { format, winnersRounds, losersRounds, grandFinal, champion, isComplete } = bracket;
 
   return (
     <div ref={ref} className="flex flex-col gap-8 bg-white p-2">
       <section className="rounded-2xl bg-red-50/40 p-4 sm:p-6">
         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">🦆 Winners Bracket</h3>
-        <ConnectedRounds rounds={winnersRounds} accent="winners" lineColor="#f87171" onSelectWinner={onSelectWinner} />
+        <ConnectedRounds
+          rounds={winnersRounds}
+          accent="winners"
+          lineColor="#f87171"
+          onSelectWinner={onSelectWinner}
+          swapMode={swapMode}
+          swapSelectedId={swapSelectedId}
+          onSwapSelect={onSwapSelect}
+        />
       </section>
 
       {format === "double" && losersRounds.length > 0 && (
         <section className="rounded-2xl bg-red-100/50 p-4 sm:p-6">
           <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-900">🦆 Losers Bracket</h3>
-          <ConnectedRounds rounds={losersRounds} accent="losers" lineColor="#991b1b" onSelectWinner={onSelectWinner} />
+          <ConnectedRounds
+            rounds={losersRounds}
+            accent="losers"
+            lineColor="#991b1b"
+            onSelectWinner={onSelectWinner}
+            swapMode={swapMode}
+            swapSelectedId={swapSelectedId}
+            onSwapSelect={onSwapSelect}
+          />
         </section>
       )}
 
@@ -78,7 +109,7 @@ const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ brac
                 <div className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">
                   {i === 0 ? "Grand Final" : "Bracket Reset"}
                 </div>
-                <BracketMatch match={match} accent="grandfinal" onSelectWinner={onSelectWinner} />
+                <BracketMatch match={match} accent="grandfinal" onSelectWinner={onSelectWinner} swapMode={swapMode} />
               </div>
             ))}
           </div>

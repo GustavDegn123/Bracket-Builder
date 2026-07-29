@@ -9,6 +9,10 @@ interface BracketMatchProps {
   match: Match;
   accent?: BracketAccent;
   onSelectWinner?: (matchId: string, teamId: string | null) => void;
+  swapMode?: boolean;
+  swappable?: boolean;
+  swapSelectedId?: string | null;
+  onSwapSelect?: (teamId: string) => void;
 }
 
 const accentRing: Record<BracketAccent, string> = {
@@ -23,6 +27,7 @@ function TeamRow({
   isDecided,
   isBye,
   clickable,
+  highlighted,
   onClick,
 }: {
   slot: Slot;
@@ -30,6 +35,7 @@ function TeamRow({
   isDecided: boolean;
   isBye: boolean;
   clickable: boolean;
+  highlighted?: boolean;
   onClick?: () => void;
 }) {
   const isTbd = slot === undefined;
@@ -46,6 +52,7 @@ function TeamRow({
         isWinner ? "font-semibold text-slate-900" : isDecided ? "text-slate-400" : "text-slate-700",
         isTbd ? "italic text-slate-300" : "",
         isPermanentlyEmpty ? "text-slate-200" : "",
+        highlighted ? "bg-red-100 ring-2 ring-inset ring-red-500" : "",
       ].join(" ")}
     >
       <span className="truncate">{isTbd ? "TBD" : isPermanentlyEmpty ? "—" : `${slot.seed}. ${slot.name}`}</span>
@@ -63,14 +70,32 @@ function TeamRow({
   );
 }
 
-export default function BracketMatch({ match, accent = "winners", onSelectWinner }: BracketMatchProps) {
+export default function BracketMatch({
+  match,
+  accent = "winners",
+  onSelectWinner,
+  swapMode = false,
+  swappable = false,
+  swapSelectedId = null,
+  onSwapSelect,
+}: BracketMatchProps) {
   const { teamA, teamB, winner, isEmpty } = match;
   const isDecided = Boolean(winner);
-  const canPick = Boolean(teamA && teamB && !isEmpty && onSelectWinner);
+  const canPick = Boolean(teamA && teamB && !isEmpty && onSelectWinner) && !swapMode;
+  const canSwap = swapMode && swappable;
 
   function pick(teamId: string) {
     if (!onSelectWinner) return;
     onSelectWinner(match.id, match.winner?.id === teamId ? null : teamId);
+  }
+
+  function rowClick(slot: Slot) {
+    if (!slot) return;
+    if (canSwap) {
+      onSwapSelect?.(slot.id);
+    } else {
+      pick(slot.id);
+    }
   }
 
   return (
@@ -85,8 +110,9 @@ export default function BracketMatch({ match, accent = "winners", onSelectWinner
         isWinner={isDecided && winner?.id === teamA?.id}
         isDecided={isDecided}
         isBye={match.isBye}
-        clickable={canPick}
-        onClick={() => teamA && pick(teamA.id)}
+        clickable={canSwap ? Boolean(teamA) : canPick}
+        highlighted={canSwap && Boolean(teamA) && teamA?.id === swapSelectedId}
+        onClick={() => rowClick(teamA)}
       />
       <div className="h-px w-full bg-slate-100" />
       <TeamRow
@@ -94,8 +120,9 @@ export default function BracketMatch({ match, accent = "winners", onSelectWinner
         isWinner={isDecided && winner?.id === teamB?.id}
         isDecided={isDecided}
         isBye={match.isBye}
-        clickable={canPick}
-        onClick={() => teamB && pick(teamB.id)}
+        clickable={canSwap ? Boolean(teamB) : canPick}
+        highlighted={canSwap && Boolean(teamB) && teamB?.id === swapSelectedId}
+        onClick={() => rowClick(teamB)}
       />
     </div>
   );

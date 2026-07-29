@@ -33,6 +33,8 @@ const EMPTY_STATE: TournamentState = {
 export default function BracketApp() {
   const [state, setState] = useState<TournamentState>(() => ({ ...EMPTY_STATE, ...loadTournament() }));
   const bracketRef = useRef<HTMLDivElement>(null);
+  const [swapMode, setSwapMode] = useState(false);
+  const [swapSelectedId, setSwapSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     saveTournament(state);
@@ -100,6 +102,37 @@ export default function BracketApp() {
 
   function handleEditTeams() {
     setState((prev) => ({ ...prev, isGenerated: false }));
+  }
+
+  function handleToggleSwapMode() {
+    setSwapMode((prev) => !prev);
+    setSwapSelectedId(null);
+  }
+
+  function handleSwapSelect(teamId: string) {
+    if (swapSelectedId === null) {
+      setSwapSelectedId(teamId);
+      return;
+    }
+    if (swapSelectedId === teamId) {
+      setSwapSelectedId(null);
+      return;
+    }
+    const firstId = swapSelectedId;
+    setSwapSelectedId(null);
+    setState((prev) => {
+      const teams = prev.hasGroupStage ? prev.knockoutTeams : prev.teams;
+      const idxA = teams.findIndex((t) => t.id === firstId);
+      const idxB = teams.findIndex((t) => t.id === teamId);
+      if (idxA === -1 || idxB === -1) return prev;
+      const nextTeams = [...teams];
+      const seedA = nextTeams[idxA].seed;
+      nextTeams[idxA] = { ...nextTeams[idxA], seed: nextTeams[idxB].seed };
+      nextTeams[idxB] = { ...nextTeams[idxB], seed: seedA };
+      return prev.hasGroupStage
+        ? { ...prev, knockoutTeams: nextTeams, picks: {} }
+        : { ...prev, teams: nextTeams, knockoutTeams: nextTeams, picks: {} };
+    });
   }
 
   async function handleExportPng() {
@@ -202,6 +235,17 @@ export default function BracketApp() {
           {!showGroupStage && (
             <>
               <button
+                onClick={handleToggleSwapMode}
+                className={[
+                  "rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                  swapMode
+                    ? "border-red-700 bg-red-700 text-white hover:bg-red-800"
+                    : "border-slate-200 text-slate-600 hover:border-red-300 hover:text-red-700",
+                ].join(" ")}
+              >
+                {swapMode ? "Afslut ombytning" : "Byt om på hold"}
+              </button>
+              <button
                 onClick={handleExportPng}
                 className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
               >
@@ -224,6 +268,11 @@ export default function BracketApp() {
         </div>
       </header>
       <main className="flex-1 overflow-x-auto px-6 py-10 sm:px-10 print:overflow-visible print:w-max">
+        {swapMode && !showGroupStage && (
+          <p className="mb-6 rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-700">
+            🦆 Klik på to hold i første runde af Winners Bracket for at bytte deres pladser.
+          </p>
+        )}
         {showGroupStage ? (
           <GroupStage
             groups={groups}
@@ -233,7 +282,16 @@ export default function BracketApp() {
             onContinue={handleContinueToKnockout}
           />
         ) : (
-          bracketData && <Bracket ref={bracketRef} bracket={bracketData} onSelectWinner={handleSelectWinner} />
+          bracketData && (
+            <Bracket
+              ref={bracketRef}
+              bracket={bracketData}
+              onSelectWinner={handleSelectWinner}
+              swapMode={swapMode}
+              swapSelectedId={swapSelectedId}
+              onSwapSelect={handleSwapSelect}
+            />
+          )
         )}
       </main>
     </div>
