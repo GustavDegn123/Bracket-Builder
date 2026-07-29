@@ -101,4 +101,6 @@ export interface TournamentState {
   groupStageLocked: boolean;
   /** The seeded teams that actually enter the knockout bracket (== teams when there's no group stage). */
   knockoutTeams: Team[];
+  /** true once this tournament's result has been saved to the Supabase history table. */
+  historySaved: boolean;
 }

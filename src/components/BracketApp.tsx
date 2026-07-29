@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createTeams, generateBracket } from "@/lib/bracket";
 import { exportNodeAsPng, printPage } from "@/lib/export";
 import { buildGroups, qualifyTeams, toBracketSize } from "@/lib/groups";
+import { saveTournamentToHistory } from "@/lib/history";
 import { clearTournament, loadTournament, saveTournament } from "@/lib/storage";
 import type { PickMap, TournamentState } from "@/lib/types";
 import Bracket from "@/components/Bracket";
@@ -25,6 +27,7 @@ const EMPTY_STATE: TournamentState = {
   groupScores: {},
   groupStageLocked: false,
   knockoutTeams: [],
+  historySaved: false,
 };
 
 export default function BracketApp() {
@@ -51,6 +54,7 @@ export default function BracketApp() {
       groupScores: {},
       groupStageLocked: false,
       knockoutTeams: values.hasGroupStage ? [] : teams,
+      historySaved: false,
     });
   }, []);
 
@@ -104,6 +108,32 @@ export default function BracketApp() {
     await exportNodeAsPng(bracketRef.current, filename);
   }
 
+  const showGroupStage = state.isGenerated && state.hasGroupStage && !state.groupStageLocked;
+  const knockoutTeams = state.hasGroupStage ? state.knockoutTeams : state.teams;
+  const knockoutSize = state.hasGroupStage ? toBracketSize(state.groupCount * state.advancePerGroup) : state.size;
+  const bracketData =
+    state.isGenerated && !showGroupStage && knockoutSize
+      ? generateBracket(knockoutTeams, knockoutSize, state.format, state.picks)
+      : null;
+
+  useEffect(() => {
+    if (!bracketData?.isComplete || !bracketData.champion || state.historySaved) return;
+    saveTournamentToHistory({
+      tournamentName: state.tournamentName,
+      format: state.format,
+      hasGroupStage: state.hasGroupStage,
+      championName: bracketData.champion.name,
+      teamNames: state.teamNames,
+      bracketData,
+      groupData: state.hasGroupStage
+        ? { groups: buildGroups(state.teams, state.groupCount), scores: state.groupScores, advancePerGroup: state.advancePerGroup }
+        : null,
+    })
+      .catch((err) => console.error("Kunne ikke gemme turnering i historik:", err))
+      .finally(() => setState((prev) => ({ ...prev, historySaved: true })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bracketData?.isComplete, bracketData?.champion, state.historySaved]);
+
   if (!state.isGenerated) {
     return (
       <div className="flex flex-1 flex-col bg-white">
@@ -117,9 +147,17 @@ export default function BracketApp() {
             className="h-auto w-full max-w-sm rounded-lg"
           />
         </div>
-        <header className="border-b border-slate-100 px-6 py-4 sm:px-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-red-700">🦆 Bracket Builder</p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Opret din turnering</h1>
+        <header className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-4 sm:px-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-red-700">🦆 Bracket Builder</p>
+            <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Opret din turnering</h1>
+          </div>
+          <Link
+            href="/history"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+          >
+            Historik
+          </Link>
         </header>
         <main className="flex-1 px-6 py-6 sm:px-10">
           <TournamentSetupForm
@@ -139,11 +177,6 @@ export default function BracketApp() {
     );
   }
 
-  const showGroupStage = state.hasGroupStage && !state.groupStageLocked;
-  const knockoutTeams = state.hasGroupStage ? state.knockoutTeams : state.teams;
-  const knockoutSize = state.hasGroupStage ? toBracketSize(state.groupCount * state.advancePerGroup)! : state.size;
-  const bracketData = !showGroupStage ? generateBracket(knockoutTeams, knockoutSize, state.format, state.picks) : null;
-
   return (
     <div className="flex flex-1 flex-col bg-white">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-6 py-6 sm:px-10 print:hidden">
@@ -154,6 +187,12 @@ export default function BracketApp() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/history"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+          >
+            Historik
+          </Link>
           <button
             onClick={handleEditTeams}
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
