@@ -54,6 +54,35 @@ export interface BracketData {
 /** Maps a match id to the id of the team the user picked as winner of that match. */
 export type PickMap = Record<string, string>;
 
+export interface GroupMatch {
+  id: string;
+  groupIndex: number;
+  teamA: Team;
+  teamB: Team;
+}
+
+export interface Group {
+  index: number;
+  name: string;
+  teams: Team[];
+  matches: GroupMatch[];
+}
+
+export interface GroupStanding {
+  team: Team;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDiff: number;
+  points: number;
+}
+
+/** Maps a group match id to the [teamA score, teamB score] entered for it. Either side may still be null while being typed. */
+export type GroupScoreMap = Record<string, [number | null, number | null]>;
+
 export interface TournamentState {
   tournamentName: string;
   size: BracketSize;
@@ -63,4 +92,13 @@ export interface TournamentState {
   picks: PickMap;
   /** true once "Generér bracket" has been pressed and teams/seeds are locked in. */
   isGenerated: boolean;
+  /** Whether a group stage precedes the knockout bracket. */
+  hasGroupStage: boolean;
+  groupCount: number;
+  advancePerGroup: number;
+  groupScores: GroupScoreMap;
+  /** true once the group stage is finished and qualifiers have been seeded into the knockout bracket. */
+  groupStageLocked: boolean;
+  /** The seeded teams that actually enter the knockout bracket (== teams when there's no group stage). */
+  knockoutTeams: Team[];
 }

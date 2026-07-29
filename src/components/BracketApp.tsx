@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createTeams, generateBracket } from "@/lib/bracket";
 import { exportNodeAsPng, printPage } from "@/lib/export";
+import { buildGroups, qualifyTeams, toBracketSize } from "@/lib/groups";
 import { clearTournament, loadTournament, saveTournament } from "@/lib/storage";
 import type { PickMap, TournamentState } from "@/lib/types";
 import Bracket from "@/components/Bracket";
+import GroupStage from "@/components/GroupStage";
 import TournamentSetupForm, { type SetupValues } from "@/components/TournamentSetupForm";
 
 const EMPTY_STATE: TournamentState = {
@@ -17,10 +19,16 @@ const EMPTY_STATE: TournamentState = {
   teams: [],
   picks: {},
   isGenerated: false,
+  hasGroupStage: false,
+  groupCount: 2,
+  advancePerGroup: 2,
+  groupScores: {},
+  groupStageLocked: false,
+  knockoutTeams: [],
 };
 
 export default function BracketApp() {
-  const [state, setState] = useState<TournamentState>(() => loadTournament() ?? EMPTY_STATE);
+  const [state, setState] = useState<TournamentState>(() => ({ ...EMPTY_STATE, ...loadTournament() }));
   const bracketRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,6 +45,12 @@ export default function BracketApp() {
       teams,
       picks: {},
       isGenerated: true,
+      hasGroupStage: values.hasGroupStage,
+      groupCount: values.groupCount,
+      advancePerGroup: values.advancePerGroup,
+      groupScores: {},
+      groupStageLocked: false,
+      knockoutTeams: values.hasGroupStage ? [] : teams,
     });
   }, []);
 
@@ -51,6 +65,28 @@ export default function BracketApp() {
       return { ...prev, picks: nextPicks };
     });
   }, []);
+
+  const handleGroupScoreChange = useCallback((matchId: string, teamAScore: number | null, teamBScore: number | null) => {
+    setState((prev) => {
+      const nextScores = { ...prev.groupScores };
+      if (teamAScore === null && teamBScore === null) {
+        delete nextScores[matchId];
+      } else {
+        nextScores[matchId] = [teamAScore, teamBScore];
+      }
+      return { ...prev, groupScores: nextScores };
+    });
+  }, []);
+
+  const groups = useMemo(
+    () => (state.hasGroupStage && !state.groupStageLocked ? buildGroups(state.teams, state.groupCount) : []),
+    [state.hasGroupStage, state.groupStageLocked, state.teams, state.groupCount]
+  );
+
+  function handleContinueToKnockout() {
+    const qualifiers = qualifyTeams(groups, state.groupScores, state.advancePerGroup);
+    setState((prev) => ({ ...prev, knockoutTeams: qualifiers, groupStageLocked: true }));
+  }
 
   function handleNewTournament() {
     if (!window.confirm("Start en ny turnering? Den nuværende bracket bliver slettet.")) return;
@@ -92,6 +128,9 @@ export default function BracketApp() {
               size: state.size,
               format: state.format,
               teamNames: state.teamNames,
+              hasGroupStage: state.hasGroupStage,
+              groupCount: state.groupCount,
+              advancePerGroup: state.advancePerGroup,
             }}
             onGenerate={handleGenerate}
           />
@@ -100,7 +139,10 @@ export default function BracketApp() {
     );
   }
 
-  const bracketData = generateBracket(state.teams, state.size, state.format, state.picks);
+  const showGroupStage = state.hasGroupStage && !state.groupStageLocked;
+  const knockoutTeams = state.hasGroupStage ? state.knockoutTeams : state.teams;
+  const knockoutSize = state.hasGroupStage ? toBracketSize(state.groupCount * state.advancePerGroup)! : state.size;
+  const bracketData = !showGroupStage ? generateBracket(knockoutTeams, knockoutSize, state.format, state.picks) : null;
 
   return (
     <div className="flex flex-1 flex-col bg-white">
@@ -118,18 +160,22 @@ export default function BracketApp() {
           >
             Rediger hold
           </button>
-          <button
-            onClick={handleExportPng}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
-          >
-            Eksportér PNG
-          </button>
-          <button
-            onClick={printPage}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
-          >
-            Print
-          </button>
+          {!showGroupStage && (
+            <>
+              <button
+                onClick={handleExportPng}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+              >
+                Eksportér PNG
+              </button>
+              <button
+                onClick={printPage}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+              >
+                Print
+              </button>
+            </>
+          )}
           <button
             onClick={handleNewTournament}
             className="rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-800"
@@ -139,7 +185,17 @@ export default function BracketApp() {
         </div>
       </header>
       <main className="flex-1 overflow-x-auto px-6 py-10 sm:px-10 print:overflow-visible print:w-max">
-        <Bracket ref={bracketRef} bracket={bracketData} onSelectWinner={handleSelectWinner} />
+        {showGroupStage ? (
+          <GroupStage
+            groups={groups}
+            scores={state.groupScores}
+            advancePerGroup={state.advancePerGroup}
+            onScoreChange={handleGroupScoreChange}
+            onContinue={handleContinueToKnockout}
+          />
+        ) : (
+          bracketData && <Bracket ref={bracketRef} bracket={bracketData} onSelectWinner={handleSelectWinner} />
+        )}
       </main>
     </div>
   );

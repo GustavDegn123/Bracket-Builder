@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { forwardRef } from "react";
 import type { BracketData } from "@/lib/types";
 import { computeSectionLayout, COLUMN_GAP, ROUND_HEADER_HEIGHT } from "@/lib/layout";
@@ -85,11 +86,14 @@ const Bracket = forwardRef<HTMLDivElement, BracketProps>(function Bracket({ brac
       )}
 
       {isComplete && champion && (
-        <div className="flex items-center justify-center rounded-2xl border border-red-200 bg-red-700 px-6 py-5 text-center shadow-sm">
-          <p className="text-lg font-semibold text-white">
-            <span className="mr-2">🏆</span>
-            {champion.name} vinder turneringen
-          </p>
+        <div className="relative mx-auto flex w-full max-w-md items-end justify-center overflow-hidden rounded-2xl border border-red-200 shadow-sm">
+          <Image src="/champion.gif" alt="" width={480} height={480} unoptimized className="w-full h-auto" />
+          <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-red-900/90 to-transparent px-4 pb-4 pt-10 text-center">
+            <p className="text-lg font-semibold text-white">
+              <span className="mr-2">🏆</span>
+              {champion.name} vinder turneringen
+            </p>
+          </div>
         </div>
       )}
     </div>
