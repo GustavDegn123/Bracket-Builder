@@ -71,21 +71,21 @@ export default function BracketApp() {
   if (!state.isGenerated) {
     return (
       <div className="flex flex-1 flex-col bg-white">
-        <div className="flex justify-center px-6 py-6 sm:px-10">
+        <div className="flex justify-center px-6 py-3 sm:px-10">
           <Image
             src="/doek-intro.png"
             alt="DØK Intro"
             width={2000}
             height={628}
             priority
-            className="h-auto w-full max-w-md rounded-lg"
+            className="h-auto w-full max-w-sm rounded-lg"
           />
         </div>
-        <header className="border-b border-slate-100 px-6 py-8 sm:px-10">
+        <header className="border-b border-slate-100 px-6 py-4 sm:px-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-red-700">Bracket Builder</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Opret din turnering</h1>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Opret din turnering</h1>
         </header>
-        <main className="flex-1 px-6 py-10 sm:px-10">
+        <main className="flex-1 px-6 py-6 sm:px-10">
           <TournamentSetupForm
             initialValues={{
               tournamentName: state.tournamentName,

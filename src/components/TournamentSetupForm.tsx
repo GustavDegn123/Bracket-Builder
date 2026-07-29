@@ -73,7 +73,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <div className="flex flex-col gap-2">
         <label htmlFor="tournamentName" className="text-sm font-medium text-slate-700">
           Turneringsnavn
@@ -88,7 +88,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-slate-700">Bracket-størrelse</span>
           <div className="flex flex-wrap gap-2">
@@ -128,7 +128,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-slate-700">
             Holdnavne ({filledCount}/{size})
@@ -161,7 +161,7 @@ export default function TournamentSetupForm({ initialValues, onGenerate }: Tourn
 
       <button
         type="submit"
-        className="w-full rounded-xl bg-red-700 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-red-800"
+        className="w-full rounded-xl bg-red-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-red-800"
       >
         Generér bracket
       </button>
