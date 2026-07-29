@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Bracket from "@/components/Bracket";
 import { computeStandings } from "@/lib/groups";
-import { fetchHistoryEntry, type HistoryEntry } from "@/lib/history";
+import { deleteHistoryEntry, fetchHistoryEntry, type HistoryEntry } from "@/lib/history";
 
 export default function HistoryDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const [entry, setEntry] = useState<HistoryEntry | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,6 +18,17 @@ export default function HistoryDetailPage() {
       .then(setEntry)
       .catch((err) => setError(err instanceof Error ? err.message : "Kunne ikke hente turneringen."));
   }, [params.id]);
+
+  async function handleDelete() {
+    if (!entry) return;
+    if (!window.confirm(`Slet "${entry.tournament_name}" fra historikken? Dette kan ikke fortrydes.`)) return;
+    try {
+      await deleteHistoryEntry(entry.id);
+      router.push("/history");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Kunne ikke slette turneringen.");
+    }
+  }
 
   return (
     <div className="flex flex-1 flex-col bg-white">
@@ -27,12 +39,23 @@ export default function HistoryDetailPage() {
             {entry ? entry.tournament_name : "Historik"}
           </h1>
         </div>
-        <Link
-          href="/history"
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
-        >
-          Tilbage til historik
-        </Link>
+        <div className="flex gap-2">
+          {entry && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+            >
+              Slet
+            </button>
+          )}
+          <Link
+            href="/history"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+          >
+            Tilbage til historik
+          </Link>
+        </div>
       </header>
 
       <main className="flex-1 overflow-x-auto px-6 py-10 sm:px-10">

@@ -54,3 +54,8 @@ export async function fetchHistoryEntry(id: string): Promise<HistoryEntry | null
   if (error) throw error;
   return data as HistoryEntry | null;
 }
+
+export async function deleteHistoryEntry(id: string): Promise<void> {
+  const { error } = await supabase.from("tournament_history").delete().eq("id", id);
+  if (error) throw error;
+}
