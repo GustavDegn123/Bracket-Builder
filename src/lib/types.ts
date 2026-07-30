@@ -104,3 +104,24 @@ export interface TournamentState {
   /** true once this tournament's result has been saved to the Supabase history table. */
   historySaved: boolean;
 }
+
+export type SignupSessionStatus = "open" | "closed";
+export type SignupEntryStatus = "pending" | "approved";
+
+export interface SignupSession {
+  id: string;
+  slug: string;
+  name: string;
+  status: SignupSessionStatus;
+  created_at: string;
+}
+
+export interface SignupEntry {
+  id: string;
+  session_id: string;
+  team_name: string;
+  participants: string | null;
+  submitted_by: string;
+  status: SignupEntryStatus;
+  created_at: string;
+}

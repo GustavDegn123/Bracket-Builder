@@ -2,16 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createTeams, generateBracket } from "@/lib/bracket";
 import { exportNodeAsPng, printPage } from "@/lib/export";
 import { buildGroups, qualifyTeams, toBracketSize } from "@/lib/groups";
 import { saveTournamentToHistory } from "@/lib/history";
+import { getMergedTeamNamesForSlug } from "@/lib/signup";
 import { clearTournament, loadTournament, saveTournament } from "@/lib/storage";
-import type { PickMap, TournamentState } from "@/lib/types";
+import type { BracketSize, PickMap, TournamentState } from "@/lib/types";
 import Bracket from "@/components/Bracket";
 import GroupStage from "@/components/GroupStage";
 import TournamentSetupForm, { type SetupValues } from "@/components/TournamentSetupForm";
+
+const KNOCKOUT_SIZES: BracketSize[] = [4, 8, 16, 32, 64];
+
+function bracketSizeForCount(count: number): BracketSize {
+  return KNOCKOUT_SIZES.find((s) => s >= count) ?? 64;
+}
 
 const EMPTY_STATE: TournamentState = {
   tournamentName: "",
@@ -35,10 +43,27 @@ export default function BracketApp() {
   const bracketRef = useRef<HTMLDivElement>(null);
   const [swapMode, setSwapMode] = useState(false);
   const [swapSelectedId, setSwapSelectedId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const signupSlug = searchParams.get("signup");
+  const [signupPrefillReady, setSignupPrefillReady] = useState(false);
 
   useEffect(() => {
     saveTournament(state);
   }, [state]);
+
+  useEffect(() => {
+    if (!signupSlug || state.isGenerated) return;
+    getMergedTeamNamesForSlug(signupSlug)
+      .then((names) => {
+        if (names.length === 0) return;
+        const size = bracketSizeForCount(names.length);
+        const teamNames = [...names, ...Array(Math.max(0, size - names.length)).fill("")].slice(0, size);
+        setState((prev) => ({ ...prev, teamNames, size }));
+        setSignupPrefillReady(true);
+      })
+      .catch((err) => console.error("Kunne ikke hente tilmeldte hold:", err));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signupSlug]);
 
   const handleGenerate = useCallback((values: SetupValues) => {
     const teams = createTeams(values.teamNames, false);
@@ -194,6 +219,7 @@ export default function BracketApp() {
         </header>
         <main className="flex-1 px-6 py-6 sm:px-10">
           <TournamentSetupForm
+            key={signupPrefillReady ? "signup-prefilled" : "initial"}
             initialValues={{
               tournamentName: state.tournamentName,
               size: state.size,
