@@ -40,22 +40,6 @@ Bracket-logikken er en ren funktion, adskilt fra UI'et:
 - [`src/components/`](src/components) — `<BracketMatch />`, `<BracketRound />` og `<Bracket />`, som er rene, genanvendelige visningskomponenter.
 - [`src/app/page.tsx`](src/app/page.tsx) — binder UI, `localStorage`-persistens og PNG/print-eksport sammen.
 
-## Login (Google OAuth via Supabase Auth)
-
-Hele appen kræver login med en `@intro.doek.dk`-konto. Det kræver et engangs-setup i Google Cloud Console og Supabase-dashboardet, som ikke kan sættes op fra koden:
-
-1. **Google Cloud Console** ([console.cloud.google.com](https://console.cloud.google.com)):
-   - Opret (eller genbrug) et projekt under intro.doek.dk-organisationen.
-   - Gå til **APIs & Services → OAuth consent screen**, og vælg **Internal** som brugertype (begrænser login til intro.doek.dk-workspacet — ingen andre kan nogensinde logge ind, uanset RLS-reglerne).
-   - Gå til **APIs & Services → Credentials → Create Credentials → OAuth client ID**, vælg **Web application**.
-   - Under **Authorized redirect URIs**, tilføj Supabase-projektets auth-callback URL. Den finder du i Supabase-dashboardet under **Authentication → Providers → Google** (ser typisk ud som `https://<project-ref>.supabase.co/auth/v1/callback`).
-   - Kopiér **Client ID** og **Client Secret**.
-2. **Supabase dashboard**:
-   - Gå til **Authentication → Providers → Google**, sæt den til **Enabled**, og indsæt Client ID og Client Secret fra Google Cloud Console.
-   - Gå til **Authentication → URL Configuration**, og tilføj de URL'er appen kører på under **Redirect URLs** (fx `http://localhost:3000/**` til lokal udvikling og din produktions-URL, f.eks. `https://dit-domæne.dk/**`).
-
-Uden dette setup kan ingen logge ind, da RLS-reglerne kræver en gyldig, godkendt session ([`supabase/migrations/0002_require_intro_doek_auth.sql`](supabase/migrations/0002_require_intro_doek_auth.sql)).
-
 ## Deploy til Vercel
 
 1. Push koden til et Git-repository (GitHub, GitLab eller Bitbucket).
