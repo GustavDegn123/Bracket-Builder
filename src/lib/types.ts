@@ -103,6 +103,8 @@ export interface TournamentState {
   knockoutTeams: Team[];
   /** true once this tournament's result has been saved to the Supabase history table. */
   historySaved: boolean;
+  /** Slug of the live spectator session for this tournament, once "Start live" has been pressed. */
+  liveSlug: string | null;
 }
 
 export type SignupSessionStatus = "open" | "closed";

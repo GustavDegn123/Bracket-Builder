@@ -8,6 +8,7 @@ import { createTeams, generateBracket } from "@/lib/bracket";
 import { exportNodeAsPng, printPage } from "@/lib/export";
 import { buildGroups, qualifyTeams, toBracketSize } from "@/lib/groups";
 import { saveTournamentToHistory } from "@/lib/history";
+import { createLiveTournament, finishLive, getEditToken, updateLiveState } from "@/lib/live";
 import { getMergedTeamNamesForSlug } from "@/lib/signup";
 import { clearTournament, loadTournament, saveTournament } from "@/lib/storage";
 import type { BracketSize, PickMap, TournamentState } from "@/lib/types";
@@ -36,6 +37,7 @@ const EMPTY_STATE: TournamentState = {
   groupStageLocked: false,
   knockoutTeams: [],
   historySaved: false,
+  liveSlug: null,
 };
 
 export default function BracketApp() {
@@ -43,12 +45,17 @@ export default function BracketApp() {
   const bracketRef = useRef<HTMLDivElement>(null);
   const [swapMode, setSwapMode] = useState(false);
   const [swapSelectedId, setSwapSelectedId] = useState<string | null>(null);
+  const [liveLinkCopied, setLiveLinkCopied] = useState(false);
   const searchParams = useSearchParams();
   const signupSlug = searchParams.get("signup");
   const [signupPrefillReady, setSignupPrefillReady] = useState(false);
 
   useEffect(() => {
     saveTournament(state);
+    if (state.liveSlug) {
+      const editToken = getEditToken(state.liveSlug);
+      if (editToken) updateLiveState(state.liveSlug, state, editToken);
+    }
   }, [state]);
 
   useEffect(() => {
@@ -82,6 +89,7 @@ export default function BracketApp() {
       groupStageLocked: false,
       knockoutTeams: values.hasGroupStage ? [] : teams,
       historySaved: false,
+      liveSlug: null,
     });
   }, []);
 
@@ -164,6 +172,40 @@ export default function BracketApp() {
     if (!bracketRef.current) return;
     const filename = `${state.tournamentName || "bracket"}.png`.replace(/\s+/g, "-").toLowerCase();
     await exportNodeAsPng(bracketRef.current, filename);
+  }
+
+  async function handleStartLive() {
+    try {
+      const { slug } = await createLiveTournament(state);
+      setState((prev) => ({ ...prev, liveSlug: slug }));
+    } catch (err) {
+      console.error("Kunne ikke starte live-visning:", err);
+      window.alert("Kunne ikke starte live-visning.");
+    }
+  }
+
+  async function handleCopyLiveLink() {
+    if (!state.liveSlug) return;
+    const url = `${window.location.origin}/live/${state.liveSlug}`;
+    await navigator.clipboard.writeText(url);
+    setLiveLinkCopied(true);
+    setTimeout(() => setLiveLinkCopied(false), 2000);
+  }
+
+  async function handleFinishLive() {
+    if (!state.liveSlug) return;
+    const editToken = getEditToken(state.liveSlug);
+    if (!editToken) {
+      setState((prev) => ({ ...prev, liveSlug: null }));
+      return;
+    }
+    try {
+      await finishLive(state.liveSlug, editToken);
+    } catch (err) {
+      console.error("Kunne ikke afslutte live-visning:", err);
+    } finally {
+      setState((prev) => ({ ...prev, liveSlug: null }));
+    }
   }
 
   const showGroupStage = state.isGenerated && state.hasGroupStage && !state.groupStageLocked;
@@ -252,6 +294,32 @@ export default function BracketApp() {
           >
             Historik
           </Link>
+          {state.liveSlug ? (
+            <>
+              <span className="flex items-center gap-1 rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white">
+                🔴 LIVE
+              </span>
+              <button
+                onClick={handleCopyLiveLink}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+              >
+                {liveLinkCopied ? "Kopieret!" : "Kopiér live-link"}
+              </button>
+              <button
+                onClick={handleFinishLive}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+              >
+                Afslut live
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={handleStartLive}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
+            >
+              🦆 Start live
+            </button>
+          )}
           <button
             onClick={handleEditTeams}
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-300 hover:text-red-700"
